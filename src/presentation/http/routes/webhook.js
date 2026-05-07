@@ -7,7 +7,7 @@ function createWebhookRouter(saveMessageUseCase) {
     res.sendStatus(200);
     const events = req.body.events || [];
     events.forEach(event => {
-      if (event.type !== 'message') return;
+      if (event.type !== 'message' || event.source.type !== 'group') return;
       saveMessageUseCase.execute(event).catch(err => {
         console.error('SaveMessageUseCase error:', err);
       });

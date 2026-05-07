@@ -1,6 +1,5 @@
 const express = require('express');
 const path = require('path');
-const fs = require('fs');
 
 function createApiRouter(getMessagesUseCase) {
   const router = express.Router();
@@ -29,8 +28,9 @@ function createApiRouter(getMessagesUseCase) {
     try {
       const message = await getMessagesUseCase.findById(req.params.messageId);
       if (!message || !message.filePath) return res.sendStatus(404);
-      if (!fs.existsSync(message.filePath)) return res.sendStatus(404);
-      res.sendFile(path.resolve(message.filePath));
+      res.sendFile(path.resolve(message.filePath), err => {
+        if (err && !res.headersSent) res.sendStatus(404);
+      });
     } catch (err) {
       res.status(500).json({ error: err.message });
     }
