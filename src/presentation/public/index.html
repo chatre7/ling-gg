@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LINE Group Logger</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: sans-serif; background: #f5f5f5; color: #333; }
+    header { background: #06c755; color: white; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { font-size: 18px; }
+    .filters { background: white; padding: 16px 24px; display: flex; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid #e0e0e0; }
+    .filters select, .filters input { padding: 8px 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
+    .filters button { padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; }
+    #btnFilter { background: #06c755; color: white; }
+    #btnExport { background: #0057b7; color: white; }
+    #messages { padding: 16px 24px; max-width: 900px; margin: 0 auto; }
+    .msg { background: white; border-radius: 8px; padding: 12px 16px; margin-bottom: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    .msg-header { font-size: 12px; color: #888; margin-bottom: 6px; display: flex; gap: 8px; align-items: center; }
+    .sender { font-weight: 600; color: #333; }
+    .msg-text { font-size: 15px; }
+    .msg-meta { font-size: 13px; color: #555; font-style: italic; }
+    .msg-img { max-width: 200px; max-height: 200px; cursor: pointer; border-radius: 4px; margin-top: 6px; display: block; }
+    #loadMore { display: none; margin: 16px auto; padding: 10px 24px; background: #333; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; }
+    #modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.8); z-index: 100; justify-content: center; align-items: center; }
+    #modal.open { display: flex; }
+    #modal img { max-width: 90vw; max-height: 90vh; border-radius: 8px; }
+    #modal-close { position: absolute; top: 16px; right: 24px; color: white; font-size: 28px; cursor: pointer; background: none; border: none; }
+    .badge { padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>LINE Group Logger</h1>
+  <span id="status">Ready</span>
+</header>
+
+<div class="filters">
+  <select id="groupSelect"></select>
+  <input type="date" id="dateInput">
+  <select id="typeSelect">
+    <option value="">All Types</option>
+    <option value="text">Text</option>
+    <option value="image">Image</option>
+    <option value="video">Video</option>
+    <option value="audio">Audio</option>
+    <option value="file">File</option>
+    <option value="sticker">Sticker</option>
+    <option value="location">Location</option>
+  </select>
+  <button id="btnFilter">Filter</button>
+  <button id="btnExport">Export JSON</button>
+</div>
+
+<div id="messages"></div>
+<button id="loadMore">Load More</button>
+
+<div id="modal">
+  <button id="modal-close" aria-label="Close">&#x2715;</button>
+  <div id="modal-content"></div>
+</div>
+
+<script>
+  let offset = 0;
+  const LIMIT = 50;
+  let allLoaded = [];
+
+  document.getElementById('btnFilter').addEventListener('click', resetAndLoad);
+  document.getElementById('btnExport').addEventListener('click', exportJSON);
+  document.getElementById('loadMore').addEventListener('click', loadMore);
+  document.getElementById('modal-close').addEventListener('click', closeModal);
+
+  async function fetchGroups() {
+    const res = await fetch('/api/groups');
+    const groups = await res.json();
+    const sel = document.getElementById('groupSelect');
+    const allOpt = document.createElement('option');
+    allOpt.value = '';
+    allOpt.textContent = 'All Groups';
+    sel.appendChild(allOpt);
+    groups.forEach(g => {
+      const opt = document.createElement('option');
+      opt.value = g.groupId;
+      opt.textContent = g.groupName || g.groupId;
+      sel.appendChild(opt);
+    });
+  }
+
+  function buildQuery(currentOffset) {
+    const groupId = document.getElementById('groupSelect').value;
+    const date = document.getElementById('dateInput').value;
+    const type = document.getElementById('typeSelect').value;
+    const params = new URLSearchParams({ limit: LIMIT, offset: currentOffset });
+    if (groupId) params.set('groupId', groupId);
+    if (date) params.set('date', date);
+    if (type) params.set('type', type);
+    return '/api/messages?' + params.toString();
+  }
+
+  async function loadMessages(append) {
+    const res = await fetch(buildQuery(offset));
+    const msgs = await res.json();
+    if (!append) {
+      allLoaded = msgs;
+      document.getElementById('messages').textContent = '';
+    } else {
+      allLoaded = allLoaded.concat(msgs);
+    }
+    msgs.forEach(renderMessage);
+    document.getElementById('loadMore').style.display = msgs.length === LIMIT ? 'block' : 'none';
+  }
+
+  function resetAndLoad() { offset = 0; loadMessages(false); }
+  function loadMore() { offset += LIMIT; loadMessages(true); }
+
+  function renderMessage(msg) {
+    const container = document.getElementById('messages');
+    const card = document.createElement('div');
+    card.className = 'msg';
+
+    const header = document.createElement('div');
+    header.className = 'msg-header';
+
+    const sender = document.createElement('span');
+    sender.className = 'sender';
+    sender.textContent = msg.displayName || msg.userId;
+
+    const badge = document.createElement('span');
+    badge.className = 'badge';
+    badge.textContent = msg.type;
+
+    const time = document.createElement('span');
+    time.textContent = new Date(msg.timestamp).toLocaleString('th-TH');
+
+    header.appendChild(sender);
+    header.appendChild(badge);
+    header.appendChild(time);
+    card.appendChild(header);
+
+    if (msg.type === 'text') {
+      const p = document.createElement('p');
+      p.className = 'msg-text';
+      p.textContent = msg.text;
+      card.appendChild(p);
+
+    } else if (msg.type === 'image') {
+      const img = document.createElement('img');
+      img.className = 'msg-img';
+      img.src = '/api/files/' + msg.messageId;
+      img.alt = 'image';
+      img.addEventListener('click', () => openImageModal(msg.messageId));
+      card.appendChild(img);
+
+    } else if (msg.type === 'video' || msg.type === 'audio') {
+      const p = document.createElement('p');
+      p.className = 'msg-meta';
+      const icon = msg.type === 'video' ? 'Video' : 'Audio';
+      p.textContent = icon + ' — ';
+      const a = document.createElement('a');
+      a.href = '/api/files/' + msg.messageId;
+      a.target = '_blank';
+      a.textContent = 'Open';
+      p.appendChild(a);
+      card.appendChild(p);
+
+    } else if (msg.type === 'file') {
+      const p = document.createElement('p');
+      p.className = 'msg-meta';
+      const name = (msg.metadata && msg.metadata.fileName) || 'file';
+      p.textContent = 'File: ' + name + ' — ';
+      const a = document.createElement('a');
+      a.href = '/api/files/' + msg.messageId;
+      a.target = '_blank';
+      a.textContent = 'Download';
+      p.appendChild(a);
+      card.appendChild(p);
+
+    } else if (msg.type === 'sticker') {
+      const p = document.createElement('p');
+      p.className = 'msg-meta';
+      const sid = msg.metadata && msg.metadata.stickerId ? String(msg.metadata.stickerId) : '';
+      p.textContent = 'Sticker #' + sid;
+      card.appendChild(p);
+
+    } else if (msg.type === 'location') {
+      const m = msg.metadata || {};
+      const p = document.createElement('p');
+      p.className = 'msg-meta';
+      const title = m.title ? String(m.title) : '';
+      const addr = m.address ? String(m.address) : '';
+      const lat = m.latitude != null ? String(m.latitude) : '';
+      const lng = m.longitude != null ? String(m.longitude) : '';
+      p.textContent = 'Location: ' + title + ' ' + addr + ' (' + lat + ', ' + lng + ')';
+      card.appendChild(p);
+    }
+
+    container.appendChild(card);
+  }
+
+  function openImageModal(messageId) {
+    const content = document.getElementById('modal-content');
+    content.textContent = '';
+    const img = document.createElement('img');
+    img.src = '/api/files/' + messageId;
+    img.alt = 'preview';
+    content.appendChild(img);
+    document.getElementById('modal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('modal').classList.remove('open');
+    document.getElementById('modal-content').textContent = '';
+  }
+
+  function exportJSON() {
+    const blob = new Blob([JSON.stringify(allLoaded, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'line-export-' + new Date().toISOString().slice(0, 10) + '.json';
+    a.click();
+  }
+
+  fetchGroups().then(() => loadMessages(false));
+</script>
+</body>
+</html>
