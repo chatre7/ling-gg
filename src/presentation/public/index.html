@@ -9,11 +9,66 @@
     body { font-family: sans-serif; background: #f5f5f5; color: #333; }
     header { background: #06c755; color: white; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
     header h1 { font-size: 18px; }
-    .filters { background: white; padding: 16px 24px; display: flex; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid #e0e0e0; }
-    .filters select, .filters input { padding: 8px 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
-    .filters button { padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; }
-    #btnFilter { background: #06c755; color: white; }
-    #btnExport { background: #0057b7; color: white; }
+    #status { background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35); border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 700; }
+    .filters { background: white; padding: 16px 24px; display: flex; gap: 16px; flex-wrap: wrap; border-bottom: 1px solid #e0e0e0; align-items: stretch; }
+    .filter-group { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; padding-right: 16px; border-right: 1px solid #ececec; }
+    .filter-group:last-child { border-right: 0; padding-right: 0; }
+    .filter-group.danger-zone { margin-left: auto; }
+    .filters label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #666; }
+    .filters select, .filters input { padding: 8px 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; min-width: 150px; background: white; }
+    .filters button { padding: 8px 16px; border: 1px solid transparent; border-radius: 6px; cursor: pointer; font-size: 14px; min-height: 38px; }
+    .btn-primary { background: #06c755; color: white; }
+    .btn-secondary { background: white; color: #333; border-color: #cfcfcf !important; }
+    .btn-secondary:hover { border-color: #06c755 !important; color: #048d3d; }
+    .btn-danger-outline { background: white; color: #b42318; border-color: #f0b4ad !important; }
+    .btn-danger-outline:hover { background: #fff4f2; border-color: #d92d20 !important; }
+    .btn-danger-outline:disabled, .btn-primary:disabled { opacity: .65; cursor: not-allowed; }
+    #summaryPanel { max-width: 1100px; margin: 16px auto 0; background: white; border-radius: 12px; padding: 18px; box-shadow: 0 1px 6px rgba(0,0,0,.10); overflow: hidden; }
+    #summaryPanel.summary-panel-hidden { display: none; }
+    .summary-title { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; margin-bottom: 14px; min-width: 0; }
+    .summary-title h2 { font-size: 18px; margin-bottom: 4px; }
+    .summary-title p, .helper { font-size: 13px; color: #666; line-height: 1.45; }
+    .summary-grid { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 16px; align-items: start; min-width: 0; }
+    .summary-section { border: 1px solid #e5e5e5; border-radius: 10px; padding: 14px; background: #fafafa; min-width: 0; max-width: 100%; }
+    .summary-section h3 { font-size: 14px; margin-bottom: 10px; color: #333; }
+    .summary-controls { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 10px; }
+    .summary-controls label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #555; }
+    .summary-controls select, .summary-controls input, #summaryPrompt { padding: 9px 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; background: white; }
+    .date-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .advanced { margin-top: 12px; border-top: 1px solid #e5e5e5; padding-top: 10px; }
+    .advanced summary { cursor: pointer; color: #444; font-size: 13px; font-weight: 600; }
+    .advanced-content { margin-top: 10px; }
+    #summaryPrompt { width: 100%; min-height: 170px; resize: vertical; font-family: inherit; line-height: 1.45; margin-top: 8px; }
+    .summary-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .summary-actions button { padding: 9px 14px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; }
+    #btnSummary { background: #7b2cff; color: white; width: 100%; }
+    #btnSummary:disabled { opacity: .72; cursor: wait; }
+    #btnCopySummary { background: #333; color: white; }
+    #btnCopySummary:disabled { background: #aaa; cursor: not-allowed; }
+    #summaryStatus { font-size: 13px; color: #666; margin-top: 10px; min-height: 18px; }
+    #summaryStatus.status-success { color: #067647; font-weight: 700; }
+    #summaryStatus.status-error { color: #b42318; font-weight: 700; }
+    #summaryStatus.status-loading { color: #6941c6; font-weight: 700; }
+    .result-header { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin-bottom: 10px; min-width: 0; }
+    .result-header h3 { margin-bottom: 0; }
+    #summaryBox { min-height: 320px; max-height: 560px; background: #fff; border: 1px solid #ded7ff; border-left: 4px solid #7b2cff; border-radius: 8px; padding: 14px 16px; white-space: pre-wrap; line-height: 1.5; overflow: auto; overflow-wrap: anywhere; word-break: break-word; max-width: 100%; }
+    #summaryBox.empty { color: #666; border-color: #e4e7ec; border-left-color: #bbb; background: #fcfcfd; }
+    #summaryBox.loading { color: #53389e; border-color: #d6bbfb; border-left-color: #7b2cff; background: #f9f5ff; }
+    #summaryBox.error { color: #912018; border-color: #fecdca; border-left-color: #d92d20; background: #fffbfa; }
+    #summaryBox.success { color: #333; border-left-color: #7b2cff; background: white; }
+    .history-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 14px 0 8px; min-width: 0; }
+    .history-header h4 { font-size: 13px; color: #333; }
+    #btnRefreshSummaries { padding: 5px 10px; border: 1px solid #ccc; background: white; border-radius: 5px; cursor: pointer; flex: 0 0 auto; }
+    #summaryHistory { display: grid; gap: 8px; max-height: 260px; overflow-y: auto; overflow-x: hidden; padding-right: 2px; }
+    .summary-history-item { border: 1px solid #e4e4e4; border-radius: 8px; padding: 10px; background: white; cursor: pointer; min-width: 0; max-width: 100%; overflow: hidden; }
+    .summary-history-item:hover { border-color: #7b2cff; }
+    .summary-history-top { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; }
+    .summary-history-badge { border-radius: 999px; padding: 2px 7px; font-size: 11px; font-weight: 700; line-height: 1.4; background: #f2f4f7; color: #475467; }
+    .summary-history-badge.source-manual { background: #ecfdf3; color: #067647; }
+    .summary-history-badge.source-scheduled { background: #eff4ff; color: #3538cd; }
+    .summary-history-meta { font-size: 12px; color: #777; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .summary-history-preview { font-size: 13px; color: #333; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; line-height: 1.35; }
+    @media (max-width: 800px) { #summaryPanel { margin: 12px 10px 0; padding: 14px; } .filters { padding: 12px 10px; gap: 12px; } .filter-group { width: 100%; border-right: 0; border-bottom: 1px solid #ececec; padding: 0 0 12px; } .filter-group:last-child { border-bottom: 0; padding-bottom: 0; } .filter-group.danger-zone { margin-left: 0; justify-content: flex-start; } .filters label, .filters select, .filters input, .filters button { flex: 1 1 160px; } .summary-grid { grid-template-columns: minmax(0, 1fr); } .date-row { grid-template-columns: 1fr; } .result-header, .history-header { flex-wrap: wrap; } }
     #messages { padding: 16px 24px; max-width: 900px; margin: 0 auto; }
     .msg { background: white; border-radius: 8px; padding: 12px 16px; margin-bottom: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
     .msg-header { font-size: 12px; color: #888; margin-bottom: 6px; display: flex; gap: 8px; align-items: center; }
@@ -21,11 +76,28 @@
     .msg-text { font-size: 15px; }
     .msg-meta { font-size: 13px; color: #555; font-style: italic; }
     .msg-img { max-width: 200px; max-height: 200px; cursor: pointer; border-radius: 4px; margin-top: 6px; display: block; }
+    .msg-sticker { width: 140px; max-width: 40vw; display: block; margin-top: 6px; }
+    .msg-reply { border-left: 3px solid #06c755; background: #f0fbf4; color: #4a4a4a; padding: 6px 8px; margin: 4px 0 8px; border-radius: 4px; font-size: 12px; }
+    .reply-title { font-weight: 700; margin-bottom: 2px; }
+    .reply-body { display: flex; align-items: center; gap: 8px; }
+    .reply-thumb { width: 36px; height: 36px; object-fit: cover; border-radius: 4px; background: #e6e6e6; }
     #loadMore { display: none; margin: 16px auto; padding: 10px 24px; background: #333; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; }
     #modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.8); z-index: 100; justify-content: center; align-items: center; }
     #modal.open { display: flex; }
     #modal img { max-width: 90vw; max-height: 90vh; border-radius: 8px; }
     #modal-close { position: absolute; top: 16px; right: 24px; color: white; font-size: 28px; cursor: pointer; background: none; border: none; }
+    #deleteModal { display: none; position: fixed; inset: 0; background: rgba(16,24,40,.55); z-index: 120; align-items: center; justify-content: center; padding: 20px; }
+    #deleteModal.open { display: flex; }
+    .delete-dialog { width: min(520px, 100%); background: white; border-radius: 12px; box-shadow: 0 12px 36px rgba(16,24,40,.22); overflow: hidden; }
+    .delete-dialog header { background: #fff; color: #1d2939; padding: 18px 20px 8px; display: block; }
+    .delete-dialog h3 { font-size: 18px; margin-bottom: 6px; color: #b42318; }
+    .delete-dialog-body { padding: 0 20px 18px; }
+    .delete-filter-summary { white-space: pre-line; background: #f9fafb; border: 1px solid #eaecf0; border-radius: 8px; padding: 10px 12px; margin: 12px 0; font-size: 13px; color: #344054; }
+    .delete-confirm-input { width: 100%; padding: 10px 12px; border: 1px solid #d0d5dd; border-radius: 8px; font-size: 14px; margin-top: 6px; }
+    .delete-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 20px; background: #f9fafb; border-top: 1px solid #eaecf0; }
+    .delete-dialog-actions button { padding: 9px 14px; border-radius: 7px; cursor: pointer; border: 1px solid #d0d5dd; background: white; }
+    #deleteConfirmBtn { background: #d92d20; border-color: #d92d20; color: white; }
+    #deleteConfirmBtn:disabled { opacity: .5; cursor: not-allowed; }
     .badge { padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
   </style>
 </head>
@@ -33,24 +105,98 @@
 
 <header>
   <h1>LINE Group Logger</h1>
-  <span id="status">Ready</span>
+  <span id="status">พร้อมใช้งาน</span>
 </header>
 
-<div class="filters">
-  <select id="groupSelect"></select>
-  <input type="date" id="dateInput">
-  <select id="typeSelect">
-    <option value="">All Types</option>
-    <option value="text">Text</option>
-    <option value="image">Image</option>
-    <option value="video">Video</option>
-    <option value="audio">Audio</option>
-    <option value="file">File</option>
-    <option value="sticker">Sticker</option>
-    <option value="location">Location</option>
-  </select>
-  <button id="btnFilter">Filter</button>
-  <button id="btnExport">Export JSON</button>
+<div class="filters" aria-label="ตัวกรองและการจัดการข้อความ">
+  <div class="filter-group" aria-label="ตัวกรองข้อความ">
+    <label>กลุ่ม
+      <select id="groupSelect"></select>
+    </label>
+    <label>วันที่หลัก
+      <input type="date" id="dateInput">
+    </label>
+    <label>ประเภทข้อความ
+      <select id="typeSelect">
+        <option value="">ทุกประเภท</option>
+        <option value="text">Text</option>
+        <option value="image">Image</option>
+        <option value="video">Video</option>
+        <option value="audio">Audio</option>
+        <option value="file">File</option>
+        <option value="sticker">Sticker</option>
+        <option value="location">Location</option>
+      </select>
+    </label>
+    <button id="btnFilter" class="btn-primary">กรองข้อความ</button>
+  </div>
+  <div class="filter-group" aria-label="ส่งออกข้อมูล">
+    <button id="btnExport" class="btn-secondary">ส่งออก JSON</button>
+    <button id="btnDailyExport" class="btn-secondary">ส่งออกรายวัน</button>
+    <button id="btnToggleSummary" class="btn-secondary" aria-expanded="false" aria-controls="summaryPanel">AI Summary</button>
+  </div>
+  <div class="filter-group danger-zone" aria-label="พื้นที่ลบข้อมูล">
+    <button id="btnDelete" class="btn-danger-outline">ลบตาม Filter</button>
+  </div>
+</div>
+
+<div id="summaryPanel" class="summary-panel-hidden">
+  <div class="summary-title">
+    <div>
+      <h2>สรุปด้วย AI</h2>
+      <p>เลือก use case, ช่วงวันที่ และแก้ prompt ได้เอง ก่อนกดสร้างสรุป</p>
+    </div>
+  </div>
+  <div class="summary-grid">
+    <div class="summary-section">
+      <h3>1. ตั้งค่าการสรุป</h3>
+      <div class="summary-controls">
+        <label>รูปแบบสรุป
+          <select id="summaryPreset">
+            <option value="standup">Daily Standup</option>
+            <option value="weekly">Weekly Status</option>
+            <option value="actions">Action Items</option>
+            <option value="decisions">Decision Log</option>
+            <option value="incident">Incident / Debug Log</option>
+            <option value="custom">Custom</option>
+          </select>
+        </label>
+      </div>
+      <p id="presetHelp" class="helper"></p>
+      <details class="advanced" id="advancedSummaryOptions">
+        <summary>ตัวเลือกเพิ่มเติม: ช่วงวันที่ / แก้ prompt</summary>
+        <div class="advanced-content">
+          <p class="helper">ใช้เมื่อต้องการสรุปหลายวัน หรือปรับคำสั่ง AI เอง</p>
+          <div class="date-row">
+            <label class="helper">วันที่เริ่มต้น
+              <input type="date" id="summaryStartDate">
+            </label>
+            <label class="helper">วันที่สิ้นสุด
+              <input type="date" id="summaryEndDate">
+            </label>
+          </div>
+          <label class="helper">Prompt / คำสั่งสำหรับ AI</label>
+          <textarea id="summaryPrompt"></textarea>
+        </div>
+      </details>
+      <div class="summary-actions">
+        <button id="btnSummary">สร้างสรุปด้วย AI</button>
+      </div>
+      <div id="summaryStatus">พร้อมสรุป</div>
+    </div>
+    <div class="summary-section">
+      <div class="result-header">
+        <h3>2. ผลลัพธ์</h3>
+        <button id="btnCopySummary" disabled>คัดลอก Markdown</button>
+      </div>
+      <div id="summaryBox" class="empty">ยังไม่มีผลสรุป\n\nเลือกกลุ่ม/วันที่/ประเภทข้อความ แล้วกด “สร้างสรุปด้วย AI”\nถ้าต้องการกำหนดช่วงวันที่หรือแก้ prompt ให้เปิด “ตัวเลือกเพิ่มเติม”</div>
+      <div class="history-header">
+        <h4>ประวัติ Summary</h4>
+        <button id="btnRefreshSummaries">โหลดใหม่</button>
+      </div>
+      <div id="summaryHistory"></div>
+    </div>
+  </div>
 </div>
 
 <div id="messages"></div>
@@ -61,23 +207,88 @@
   <div id="modal-content"></div>
 </div>
 
+<div id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+  <div class="delete-dialog">
+    <header>
+      <h3 id="deleteModalTitle">ยืนยันการลบข้อความ</h3>
+      <p class="helper">ตรวจสอบ filter ก่อนลบ ข้อมูลที่ลบแล้วย้อนกลับไม่ได้</p>
+    </header>
+    <div class="delete-dialog-body">
+      <div id="deleteFilterSummary" class="delete-filter-summary"></div>
+      <label class="helper">พิมพ์คำว่า “ลบ” เพื่อยืนยัน
+        <input id="deleteConfirmInput" class="delete-confirm-input" autocomplete="off">
+      </label>
+    </div>
+    <div class="delete-dialog-actions">
+      <button id="deleteCancelBtn" type="button">ยกเลิก</button>
+      <button id="deleteConfirmBtn" type="button" disabled>ลบข้อความ</button>
+    </div>
+  </div>
+</div>
+
 <script>
   let offset = 0;
   const LIMIT = 50;
   let allLoaded = [];
+  let lastSummaryText = '';
+  let pendingDeleteQuery = '';
+  const SUMMARY_PRESETS = {
+    standup: `สรุป LINE chat สำหรับ daily standup เป็นภาษาไทยแบบ Markdown\n\nให้ใช้ข้อมูลจริงจาก JSON เท่านั้น ห้ามแต่งข้อมูลเพิ่ม\nแยกหัวข้อ:\n- Participants\n- Done / update ของแต่ละคน\n- Plan / next step\n- Blockers / risks\n- Action items พร้อม owner ถ้าระบุได้\n- Follow-up ที่ควรถามต่อ\nให้ใช้ metadata.quotedMessage เพื่อเข้าใจ reply context`,
+    weekly: `สรุป LINE chat เป็น weekly status report ภาษาไทยแบบ Markdown\n\nให้ใช้ข้อมูลจริงจาก JSON เท่านั้น ห้ามแต่งข้อมูลเพิ่ม\nแยกหัวข้อ:\n- งานที่เสร็จ\n- งานที่กำลังทำ\n- งานค้าง / blockers\n- ความเสี่ยง\n- decision ที่เกิดขึ้น\n- action items พร้อม owner\n- follow-up สัปดาห์หน้า`,
+    actions: `ดึง action items จาก LINE chat JSON ภาษาไทยแบบ Markdown\n\nให้ใช้ข้อมูลจริงเท่านั้น ห้ามเดา\nทำเป็นตาราง: งาน | owner | deadline | หลักฐานจากข้อความ | สถานะ\nถ้า owner/deadline ไม่ชัด ให้ใส่ ไม่ระบุ\nท้ายสุดใส่คำถามที่ยังค้างอยู่`,
+    decisions: `สรุป decision log จาก LINE chat JSON ภาษาไทยแบบ Markdown\n\nให้ใช้ข้อมูลจริงเท่านั้น ห้ามเดา\nทำเป็นตาราง: decision | ผู้เกี่ยวข้อง | เหตุผล/บริบท | วันที่เวลา | ข้อความอ้างอิง\nถ้าไม่มี decision ชัดเจน ให้บอกว่าไม่พบ decision ที่ยืนยันได้`,
+    incident: `สรุป incident/debug timeline จาก LINE chat JSON ภาษาไทยแบบ Markdown\n\nให้ใช้ข้อมูลจริงเท่านั้น ห้ามเดา\nแยกหัวข้อ:\n- อาการ / impact\n- timeline ตามเวลา\n- error หรือหลักฐานที่กล่าวถึง\n- สิ่งที่ลองแก้แล้ว\n- root cause ถ้ามีการยืนยัน\n- resolution / next steps\n- owner ของ action items`,
+    custom: '',
+  };
+  const PRESET_HELP = {
+    standup: 'เหมาะกับกลุ่ม standup: สรุปคนพูด, งานที่อัปเดต, blocker และสิ่งที่ต้อง follow-up',
+    weekly: 'เหมาะกับรายงานประจำสัปดาห์: รวมงานเสร็จ งานค้าง risk decision และ next step',
+    actions: 'ดึงงานที่ต้องทำออกมาเป็นตาราง พร้อม owner/deadline ถ้ามีในข้อความ',
+    decisions: 'หา decision ที่เกิดขึ้นในแชต พร้อมบริบทและข้อความอ้างอิง',
+    incident: 'เหมาะกับ debug/incident: ทำ timeline, หลักฐาน, root cause และ next steps',
+    custom: 'เขียน prompt เองได้เต็มที่ เหมาะกับ use case เฉพาะงาน',
+  };
 
   document.getElementById('btnFilter').addEventListener('click', resetAndLoad);
   document.getElementById('btnExport').addEventListener('click', exportJSON);
+  document.getElementById('btnDailyExport').addEventListener('click', exportDailyJSON);
+  document.getElementById('btnToggleSummary').addEventListener('click', toggleSummaryPanel);
+  document.getElementById('btnSummary').addEventListener('click', summarizeFiltered);
+  document.getElementById('btnCopySummary').addEventListener('click', copySummary);
+  document.getElementById('summaryPreset').addEventListener('change', applySummaryPreset);
+  document.getElementById('btnRefreshSummaries').addEventListener('click', loadSummaryHistory);
+  document.getElementById('btnDelete').addEventListener('click', deleteFiltered);
+  document.getElementById('deleteCancelBtn').addEventListener('click', closeDeleteModal);
+  document.getElementById('deleteConfirmBtn').addEventListener('click', performDelete);
+  document.getElementById('deleteConfirmInput').addEventListener('input', updateDeleteConfirmState);
+  document.getElementById('deleteModal').addEventListener('click', (event) => {
+    if (event.target.id === 'deleteModal') closeDeleteModal();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeDeleteModal();
+  });
   document.getElementById('loadMore').addEventListener('click', loadMore);
   document.getElementById('modal-close').addEventListener('click', closeModal);
+
+  function toggleSummaryPanel() {
+    const panel = document.getElementById('summaryPanel');
+    const btn = document.getElementById('btnToggleSummary');
+    const willOpen = panel.classList.contains('summary-panel-hidden');
+    panel.classList.toggle('summary-panel-hidden', !willOpen);
+    btn.setAttribute('aria-expanded', String(willOpen));
+    btn.textContent = willOpen ? 'ซ่อน AI Summary' : 'AI Summary';
+    if (willOpen) loadSummaryHistory();
+  }
 
   async function fetchGroups() {
     const res = await fetch('/api/groups');
     const groups = await res.json();
     const sel = document.getElementById('groupSelect');
+    const current = sel.value;
+    sel.textContent = '';
     const allOpt = document.createElement('option');
     allOpt.value = '';
-    allOpt.textContent = 'All Groups';
+    allOpt.textContent = 'ทุกกลุ่ม';
     sel.appendChild(allOpt);
     groups.forEach(g => {
       const opt = document.createElement('option');
@@ -85,6 +296,7 @@
       opt.textContent = g.groupName || g.groupId;
       sel.appendChild(opt);
     });
+    sel.value = current;
   }
 
   function buildQuery(currentOffset) {
@@ -138,6 +350,8 @@
     header.appendChild(time);
     card.appendChild(header);
 
+    appendReplyPreview(card, msg);
+
     if (msg.type === 'text') {
       const p = document.createElement('p');
       p.className = 'msg-text';
@@ -177,11 +391,31 @@
       card.appendChild(p);
 
     } else if (msg.type === 'sticker') {
+      const m = msg.metadata || {};
       const p = document.createElement('p');
       p.className = 'msg-meta';
-      const sid = msg.metadata && msg.metadata.stickerId ? String(msg.metadata.stickerId) : '';
-      p.textContent = 'Sticker #' + sid;
+      const packageId = m.packageId ? String(m.packageId) : '';
+      const stickerId = m.stickerId ? String(m.stickerId) : '';
+      p.textContent = packageId && stickerId ? `Sticker ${packageId}/${stickerId}` : 'Sticker';
       card.appendChild(p);
+
+      if (packageId && stickerId) {
+        const img = document.createElement('img');
+        img.className = 'msg-sticker';
+        const cdnSrc = `https://stickershop.line-scdn.net/stickershop/v1/sticker/${encodeURIComponent(stickerId)}/iPhone/sticker.png`;
+        img.src = msg.filePath ? '/api/files/' + msg.messageId : cdnSrc;
+        img.alt = 'LINE sticker';
+        img.loading = 'lazy';
+        img.onerror = () => {
+          if (img.src !== cdnSrc) {
+            img.src = cdnSrc;
+            return;
+          }
+          img.remove();
+          p.textContent = `Sticker ${packageId}/${stickerId} (preview unavailable)`;
+        };
+        card.appendChild(img);
+      }
 
     } else if (msg.type === 'location') {
       const m = msg.metadata || {};
@@ -196,6 +430,53 @@
     }
 
     container.appendChild(card);
+  }
+
+  function appendReplyPreview(card, msg) {
+    const meta = msg.metadata || {};
+    if (!meta.quotedMessageId && !meta.quoteToken) return;
+    const quoted = meta.quotedMessage;
+    const reply = document.createElement('div');
+    reply.className = 'msg-reply';
+
+    const title = document.createElement('div');
+    title.className = 'reply-title';
+    title.textContent = quoted
+      ? 'Reply to ' + (quoted.displayName || quoted.messageId)
+      : (meta.quotedMessageId ? 'Reply to: ' + meta.quotedMessageId : 'Reply/quote token captured');
+    reply.appendChild(title);
+
+    if (quoted) {
+      const body = document.createElement('div');
+      body.className = 'reply-body';
+      if ((quoted.type === 'image' || quoted.type === 'sticker') && quoted.filePath) {
+        const thumb = document.createElement('img');
+        thumb.className = 'reply-thumb';
+        thumb.src = '/api/files/' + quoted.messageId;
+        thumb.alt = quoted.type;
+        body.appendChild(thumb);
+      }
+      const text = document.createElement('span');
+      text.textContent = quoted.text || describeMessage(quoted);
+      body.appendChild(text);
+      reply.appendChild(body);
+    }
+
+    card.appendChild(reply);
+  }
+
+  function describeMessage(msg) {
+    if (!msg) return '';
+    if (msg.type === 'sticker') {
+      const m = msg.metadata || {};
+      return 'Sticker ' + [m.packageId, m.stickerId].filter(Boolean).join('/');
+    }
+    if (msg.type === 'image') return 'Image';
+    if (msg.type === 'video') return 'Video';
+    if (msg.type === 'audio') return 'Audio';
+    if (msg.type === 'file') return 'File: ' + ((msg.metadata && msg.metadata.fileName) || 'file');
+    if (msg.type === 'location') return 'Location: ' + ((msg.metadata && (msg.metadata.title || msg.metadata.address)) || '');
+    return msg.type || 'message';
   }
 
   function openImageModal(messageId) {
@@ -221,7 +502,225 @@
     a.click();
   }
 
-  fetchGroups().then(() => loadMessages(false));
+  function exportDailyJSON() {
+    const date = document.getElementById('dateInput').value;
+    if (!date) {
+      alert('เลือกวันที่ก่อน export รายวัน');
+      return;
+    }
+    const groupId = document.getElementById('groupSelect').value;
+    const type = document.getElementById('typeSelect').value;
+    const params = new URLSearchParams({ date, limit: 10000 });
+    if (groupId) params.set('groupId', groupId);
+    if (type) params.set('type', type);
+    window.location.href = '/api/export?' + params.toString();
+  }
+
+  function deleteFiltered() {
+    const groupId = document.getElementById('groupSelect').value;
+    const date = document.getElementById('dateInput').value;
+    const type = document.getElementById('typeSelect').value;
+    if (!groupId && !date && !type) {
+      alert('ต้องเลือกกลุ่ม, วันที่, หรือประเภทข้อความ อย่างน้อย 1 อย่างก่อนลบ');
+      return;
+    }
+    const params = new URLSearchParams();
+    if (groupId) params.set('groupId', groupId);
+    if (date) params.set('date', date);
+    if (type) params.set('type', type);
+    pendingDeleteQuery = params.toString();
+    document.getElementById('deleteFilterSummary').textContent = describeCurrentFilters();
+    document.getElementById('deleteConfirmInput').value = '';
+    updateDeleteConfirmState();
+    document.getElementById('deleteModal').classList.add('open');
+    setTimeout(() => document.getElementById('deleteConfirmInput').focus(), 0);
+  }
+
+  function closeDeleteModal() {
+    document.getElementById('deleteModal').classList.remove('open');
+    pendingDeleteQuery = '';
+  }
+
+  function updateDeleteConfirmState() {
+    const typed = document.getElementById('deleteConfirmInput').value.trim();
+    document.getElementById('deleteConfirmBtn').disabled = typed !== 'ลบ';
+  }
+
+  async function performDelete() {
+    const btn = document.getElementById('deleteConfirmBtn');
+    const originalText = btn.textContent;
+    if (!pendingDeleteQuery || btn.disabled) return;
+    btn.disabled = true;
+    btn.textContent = 'กำลังลบ...';
+    try {
+      const res = await fetch('/api/messages?' + pendingDeleteQuery, { method: 'DELETE' });
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.error || 'ลบไม่สำเร็จ');
+      closeDeleteModal();
+      alert('ลบแล้ว ' + (result.deletedCount || 0) + ' รายการ');
+      resetAndLoad();
+      fetchGroups();
+    } catch (err) {
+      alert('ลบไม่สำเร็จ: ' + err.message);
+      updateDeleteConfirmState();
+    } finally {
+      btn.textContent = originalText;
+    }
+  }
+
+  function describeCurrentFilters() {
+    const groupSelect = document.getElementById('groupSelect');
+    const groupId = groupSelect.value;
+    const groupName = groupId ? (groupSelect.selectedOptions[0] && groupSelect.selectedOptions[0].textContent) : 'ทุกกลุ่ม';
+    const date = document.getElementById('dateInput').value || 'ทุกวันที่';
+    const typeSelect = document.getElementById('typeSelect');
+    const type = typeSelect.value ? (typeSelect.selectedOptions[0] && typeSelect.selectedOptions[0].textContent) : 'ทุกประเภท';
+    return [
+      'กลุ่ม: ' + groupName,
+      'วันที่: ' + date,
+      'ประเภท: ' + type,
+    ].join('\n');
+  }
+
+  async function summarizeFiltered() {
+    const box = document.getElementById('summaryBox');
+    const status = document.getElementById('summaryStatus');
+    const copyBtn = document.getElementById('btnCopySummary');
+    const btn = document.getElementById('btnSummary');
+    const groupId = document.getElementById('groupSelect').value;
+    const date = document.getElementById('dateInput').value;
+    const startDate = document.getElementById('summaryStartDate').value;
+    const endDate = document.getElementById('summaryEndDate').value;
+    const type = document.getElementById('typeSelect').value;
+    const preset = document.getElementById('summaryPreset').value;
+    const prompt = document.getElementById('summaryPrompt').value.trim();
+    const params = new URLSearchParams({ limit: 10000 });
+    if (groupId) params.set('groupId', groupId);
+    if (startDate || endDate) {
+      if (startDate) params.set('startDate', startDate);
+      if (endDate) params.set('endDate', endDate);
+    } else if (date) {
+      params.set('date', date);
+    }
+    if (type) params.set('type', type);
+    setSummaryState('loading', 'กำลังสรุปด้วย Gemini...\n\nกำลังประมวลผล อาจใช้เวลาประมาณ 10-60 วินาที', 'กำลังประมวลผล...');
+    lastSummaryText = '';
+    copyBtn.disabled = true;
+    btn.disabled = true;
+    btn.textContent = 'กำลังสร้างสรุป...';
+    try {
+      const res = await fetch('/api/summary?' + params.toString(), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt, preset }),
+      });
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.error || 'Summary failed');
+      lastSummaryText = result.summary || '';
+      setSummaryState('success', lastSummaryText || 'ไม่มีผลสรุป', 'สรุปสำเร็จ: ' + result.messageCount + ' messages, preset: ' + (result.preset || preset));
+      copyBtn.disabled = !lastSummaryText;
+      loadSummaryHistory();
+    } catch (err) {
+      lastSummaryText = '';
+      setSummaryState('error', 'สรุปไม่สำเร็จ\n\n' + err.message + '\n\nตรวจสอบบริการ AI แล้วลองใหม่อีกครั้ง', 'เกิดข้อผิดพลาด');
+      copyBtn.disabled = true;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'สร้างสรุปด้วย AI';
+    }
+  }
+
+  function setSummaryState(state, text, statusText) {
+    const box = document.getElementById('summaryBox');
+    const status = document.getElementById('summaryStatus');
+    box.classList.remove('empty', 'loading', 'error', 'success');
+    status.classList.remove('status-success', 'status-error', 'status-loading');
+    box.classList.add(state);
+    if (state === 'success') status.classList.add('status-success');
+    if (state === 'error') status.classList.add('status-error');
+    if (state === 'loading') status.classList.add('status-loading');
+    box.textContent = text;
+    status.textContent = statusText;
+  }
+
+  async function copySummary() {
+    const text = lastSummaryText || document.getElementById('summaryBox').textContent;
+    if (!lastSummaryText) return alert('ยังไม่มี summary ให้ copy');
+    await navigator.clipboard.writeText(text);
+    const status = document.getElementById('summaryStatus');
+    status.classList.remove('status-error', 'status-loading');
+    status.classList.add('status-success');
+    status.textContent = 'คัดลอก Markdown แล้ว';
+  }
+
+  async function loadSummaryHistory() {
+    const groupId = document.getElementById('groupSelect').value;
+    const params = new URLSearchParams({ limit: 5 });
+    if (groupId) params.set('groupId', groupId);
+    const container = document.getElementById('summaryHistory');
+    try {
+      const res = await fetch('/api/summaries?' + params.toString());
+      const items = await res.json();
+      if (!res.ok) throw new Error(items.error || 'โหลดประวัติไม่ได้');
+      container.textContent = '';
+      if (!items.length) {
+        container.textContent = 'ยังไม่มีประวัติ Summary';
+        return;
+      }
+      items.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'summary-history-item';
+
+        const top = document.createElement('div');
+        top.className = 'summary-history-top';
+        const sourceBadge = document.createElement('span');
+        sourceBadge.className = 'summary-history-badge source-' + (item.source || 'manual');
+        sourceBadge.textContent = item.source || 'manual';
+        const presetBadge = document.createElement('span');
+        presetBadge.className = 'summary-history-badge';
+        presetBadge.textContent = item.preset || '-';
+        const countBadge = document.createElement('span');
+        countBadge.className = 'summary-history-badge';
+        countBadge.textContent = (item.messageCount || 0) + ' messages';
+        top.appendChild(sourceBadge);
+        top.appendChild(presetBadge);
+        top.appendChild(countBadge);
+
+        const meta = document.createElement('div');
+        meta.className = 'summary-history-meta';
+        meta.textContent = new Date(item.createdAt).toLocaleString('th-TH');
+        const preview = document.createElement('div');
+        preview.className = 'summary-history-preview';
+        preview.textContent = item.summary || '';
+        div.appendChild(top);
+        div.appendChild(meta);
+        div.appendChild(preview);
+        div.addEventListener('click', () => {
+          lastSummaryText = item.summary || '';
+          setSummaryState('success', lastSummaryText || 'ไม่มีผลสรุป', 'เปิด summary จากประวัติ');
+          document.getElementById('btnCopySummary').disabled = !lastSummaryText;
+        });
+        container.appendChild(div);
+      });
+    } catch (err) {
+      container.textContent = 'โหลดประวัติไม่ได้: ' + err.message;
+    }
+  }
+
+  function applySummaryPreset() {
+    const preset = document.getElementById('summaryPreset').value;
+    const prompt = document.getElementById('summaryPrompt');
+    const advanced = document.getElementById('advancedSummaryOptions');
+    document.getElementById('presetHelp').textContent = PRESET_HELP[preset] || '';
+    if (preset !== 'custom') {
+      prompt.value = SUMMARY_PRESETS[preset] || '';
+    } else {
+      advanced.open = true;
+    }
+  }
+
+  applySummaryPreset();
+  fetchGroups().then(() => { loadMessages(false); });
 </script>
 </body>
 </html>

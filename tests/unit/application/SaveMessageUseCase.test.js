@@ -10,6 +10,7 @@ describe('SaveMessageUseCase', () => {
       getGroupMemberProfile: jest.fn().mockResolvedValue({ displayName: 'Alice' }),
       getGroupSummary: jest.fn().mockResolvedValue({ groupName: 'Test Group' }),
       downloadMessageContent: jest.fn().mockResolvedValue(Buffer.from('data')),
+      downloadStickerContent: jest.fn().mockResolvedValue(Buffer.from('sticker-png')),
     };
     fileStorage = {
       save: jest.fn().mockResolvedValue('/uploads/group1/2024-01-01/msg1.jpg'),
@@ -28,6 +29,22 @@ describe('SaveMessageUseCase', () => {
     await usecase.execute(makeEvent());
     expect(repo.save).toHaveBeenCalledWith(
       expect.objectContaining({ type: 'text', text: 'hello', filePath: null })
+    );
+  });
+
+  test('stores LINE quote/reply metadata for text messages', async () => {
+    await usecase.execute(makeEvent({
+      quotedMessageId: 'original-message-id',
+      quoteToken: 'quote-token-123',
+    }));
+    expect(repo.save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'text',
+        metadata: {
+          quotedMessageId: 'original-message-id',
+          quoteToken: 'quote-token-123',
+        },
+      })
     );
   });
 
@@ -74,9 +91,41 @@ describe('SaveMessageUseCase', () => {
   });
 
   test('saves sticker metadata', async () => {
-    await usecase.execute(makeEvent({ type: 'sticker', packageId: 'pkg1', stickerId: 'stk1' }));
+    await usecase.execute(makeEvent({
+      type: 'sticker', packageId: 'pkg1', stickerId: 'stk1', quotedMessageId: 'msg0', quoteToken: 'qt0',
+    }));
     expect(repo.save).toHaveBeenCalledWith(
-      expect.objectContaining({ metadata: { packageId: 'pkg1', stickerId: 'stk1' } })
+      expect.objectContaining({ metadata: {
+        packageId: 'pkg1', stickerId: 'stk1', quotedMessageId: 'msg0', quoteToken: 'qt0',
+      } })
+    );
+  });
+
+  test('downloads sticker image and stores local filePath', async () => {
+    fileStorage.save.mockResolvedValue('/uploads/group1/2024-01-01/msg1.png');
+    await usecase.execute(makeEvent({ type: 'sticker', packageId: '11537', stickerId: '52002739' }));
+    expect(lineApiClient.downloadStickerContent).toHaveBeenCalledWith('52002739');
+    expect(fileStorage.save).toHaveBeenCalledWith(
+      Buffer.from('sticker-png'), 'group1', 'msg1', 'sticker'
+    );
+    expect(repo.save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'sticker',
+        filePath: '/uploads/group1/2024-01-01/msg1.png',
+        metadata: { packageId: '11537', stickerId: '52002739' },
+      })
+    );
+  });
+
+  test('keeps sticker metadata when sticker download fails', async () => {
+    lineApiClient.downloadStickerContent.mockRejectedValue(new Error('cdn'));
+    await usecase.execute(makeEvent({ type: 'sticker', packageId: '11537', stickerId: '52002739' }));
+    expect(repo.save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'sticker',
+        filePath: null,
+        metadata: { packageId: '11537', stickerId: '52002739' },
+      })
     );
   });
 

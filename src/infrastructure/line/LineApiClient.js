@@ -22,6 +22,15 @@ class LineApiClient {
       stream.on('error', reject);
     });
   }
+
+  async downloadStickerContent(stickerId) {
+    const url = `https://stickershop.line-scdn.net/stickershop/v1/sticker/${encodeURIComponent(stickerId)}/iPhone/sticker.png`;
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`Sticker download failed: ${response.status}`);
+    }
+    return Buffer.from(await response.arrayBuffer());
+  }
 }
 
 module.exports = LineApiClient;

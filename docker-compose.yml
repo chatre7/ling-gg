@@ -1,36 +1,84 @@
 services:
   app:
     build: .
-    ports:
-      - "3000:3000"
+    expose:
+      - "3000"
     env_file: .env
     environment:
-      - MONGODB_URI=mongodb://mongo:27017/line-logger
+      - MONGODB_URI=${MONGODB_URI}
+      - HOME=/tmp/geminihome
+      - TZ=Asia/Bangkok
+      - DAILY_SUMMARY_ENABLED=${DAILY_SUMMARY_ENABLED:-true}
+      - DAILY_SUMMARY_TIME=${DAILY_SUMMARY_TIME:-09:30}
+      - DAILY_SUMMARY_PRESET=${DAILY_SUMMARY_PRESET:-standup}
     volumes:
       - uploads:/app/uploads
+      - /home/mike/.gemini:/gemini-source:ro
+    command: >
+      /bin/sh -c 'rm -rf /tmp/geminihome && mkdir -p /tmp/geminihome &&
+      cp -a /gemini-source /tmp/geminihome/.gemini &&
+      rm -rf /tmp/geminihome/.gemini/extensions && exec node index.js'
     depends_on:
       mongo:
         condition: service_healthy
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "80:80"
+    env_file: .env
+    command: >
+      /bin/sh -c 'test -n "$$BASIC_AUTH_USER" && test -n "$$BASIC_AUTH_PASSWORD" &&
+      printf "%s:%s\n" "$$BASIC_AUTH_USER" "$$(mkpasswd -m md5 "$$BASIC_AUTH_PASSWORD")" > /tmp/.htpasswd &&
+      exec nginx -g "daemon off;"'
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - app
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
 
   mongo:
     image: mongo:7
+    command: ["mongod", "--auth"]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD}
     volumes:
       - mongo_data:/data/db
     healthcheck:
-      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      test: ["CMD-SHELL", "mongosh --quiet -u \"$${MONGO_INITDB_ROOT_USERNAME}\" -p \"$${MONGO_INITDB_ROOT_PASSWORD}\" --authenticationDatabase admin --eval 'db.adminCommand(\"ping\")'"]
       interval: 10s
       timeout: 5s
       retries: 5
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
 
   cloudflared:
     image: cloudflare/cloudflared:latest
-    command: tunnel --no-autoupdate run
-    env_file: .env
+    command: tunnel --no-autoupdate --url http://nginx:80
     depends_on:
-      - app
+      - nginx
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
 
 volumes:
   uploads:

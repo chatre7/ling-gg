@@ -58,6 +58,14 @@ describe('MongoMessageRepository', () => {
     expect(results[0].groupId).toBe('g1');
   });
 
+  test('findByGroup() returns all groups when groupId is omitted', async () => {
+    await repo.save(build({ messageId: 'm1', groupId: 'g1', timestamp: new Date('2024-01-01T10:00:00Z') }));
+    await repo.save(build({ messageId: 'm2', groupId: 'g2', timestamp: new Date('2024-01-02T10:00:00Z') }));
+    const results = await repo.findByGroup(undefined, { limit: 50, offset: 0 });
+    expect(results).toHaveLength(2);
+    expect(results.map(r => r.messageId)).toEqual(['m2', 'm1']);
+  });
+
   test('findByGroup() filters by type', async () => {
     await repo.save(build({ messageId: 'm1', type: 'text' }));
     await repo.save(build({ messageId: 'm2', type: 'image' }));
@@ -89,5 +97,15 @@ describe('MongoMessageRepository', () => {
     const groups = await repo.findGroups();
     expect(groups).toHaveLength(2);
     expect(groups.map(g => g.groupId).sort()).toEqual(['g1', 'g2']);
+  });
+
+  test('deleteByFilter() deletes only matching date/type/group messages', async () => {
+    await repo.save(build({ messageId: 'm1', groupId: 'g1', type: 'text', timestamp: new Date('2024-01-01T10:00:00Z') }));
+    await repo.save(build({ messageId: 'm2', groupId: 'g1', type: 'image', timestamp: new Date('2024-01-01T11:00:00Z') }));
+    await repo.save(build({ messageId: 'm3', groupId: 'g2', type: 'text', timestamp: new Date('2024-01-01T12:00:00Z') }));
+    const result = await repo.deleteByFilter({ groupId: 'g1', date: '2024-01-01', type: 'text' });
+    expect(result.deletedCount).toBe(1);
+    const remaining = await repo.findByGroup(undefined, { limit: 50, offset: 0 });
+    expect(remaining.map(m => m.messageId).sort()).toEqual(['m2', 'm3']);
   });
 });

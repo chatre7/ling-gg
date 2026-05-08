@@ -7,7 +7,7 @@
     "dev": "node --watch index.js",
     "test": "jest tests/unit tests/e2e --forceExit",
     "test:unit": "jest tests/unit --forceExit",
-    "test:integration": "jest tests/integration --forceExit",
+    "test:integration": "jest --testMatch '<rootDir>/tests/integration/**/*.test.js' --forceExit",
     "test:e2e": "jest tests/e2e --forceExit",
     "test:all": "jest --forceExit"
   },
