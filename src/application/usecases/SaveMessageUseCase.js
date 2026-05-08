@@ -23,7 +23,10 @@ class SaveMessageUseCase {
 
     let text = null;
     let filePath = null;
-    let metadata = {};
+    const replyMetadata = {};
+    if (message.quotedMessageId) replyMetadata.quotedMessageId = message.quotedMessageId;
+    if (message.quoteToken) replyMetadata.quoteToken = message.quoteToken;
+    let metadata = { ...replyMetadata };
 
     if (message.type === 'text') {
       text = message.text;
@@ -33,12 +36,17 @@ class SaveMessageUseCase {
         filePath = await this.fileStorage.save(buffer, groupId, message.id, message.type);
       } catch (_) { /* filePath stays null */ }
       if (message.type === 'file') {
-        metadata = { fileName: message.fileName, fileSize: message.fileSize };
+        metadata = { ...replyMetadata, fileName: message.fileName, fileSize: message.fileSize };
       }
     } else if (message.type === 'sticker') {
-      metadata = { packageId: message.packageId, stickerId: message.stickerId };
+      metadata = { ...replyMetadata, packageId: message.packageId, stickerId: message.stickerId };
+      try {
+        const buffer = await this.lineApiClient.downloadStickerContent(message.stickerId);
+        filePath = await this.fileStorage.save(buffer, groupId, message.id, message.type);
+      } catch (_) { /* filePath stays null */ }
     } else if (message.type === 'location') {
       metadata = {
+        ...replyMetadata,
         title: message.title,
         address: message.address,
         latitude: message.latitude,

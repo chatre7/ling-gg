@@ -1,7 +1,7 @@
 const path = require('path');
 const fs = require('fs');
 
-const EXT = { image: 'jpg', video: 'mp4', audio: 'm4a', file: 'bin' };
+const EXT = { image: 'jpg', video: 'mp4', audio: 'm4a', file: 'bin', sticker: 'png' };
 
 class LocalFileStorage {
   constructor(uploadDir) {
